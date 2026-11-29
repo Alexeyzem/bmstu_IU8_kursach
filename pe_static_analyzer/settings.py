@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+FINAL_MODEL_NAME = "without_header_l1_l2_es"
 DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "examples/lightgbm.txt"
 
 

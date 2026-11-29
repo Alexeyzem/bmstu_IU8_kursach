@@ -3,9 +3,9 @@ import json
 from pathlib import Path
 
 from pe_static_analyzer.gold.panel import ExternalPanel
-from pe_static_analyzer.settings import ACTIVE_EXPERIMENT
+from pe_static_analyzer.settings import ACTIVE_EXPERIMENT, FINAL_MODEL_NAME
 from pe_static_analyzer.sorel.data import load_selected_indices
-from pe_static_analyzer.training.boosting import FINAL_MODEL_NAME, FULL_FEATURE_MODEL_NAME, BoostingModel
+from pe_static_analyzer.training.boosting import FULL_FEATURE_MODEL_NAME, BoostingModel
 
 
 def evaluate(work, report):

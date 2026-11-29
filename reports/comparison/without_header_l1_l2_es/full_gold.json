@@ -1,0 +1,27 @@
+{
+  "threshold": 0.5,
+  "processed_rows": 3214,
+  "scored_rows": 3210,
+  "error_rows": 4,
+  "label_counts": {
+    "benign_or_safe_0": 737,
+    "malicious_or_dangerous_1": 2473
+  },
+  "accuracy": 0.48722741433021804,
+  "precision": 0.9928486293206198,
+  "recall_tpr": 0.33683784876668016,
+  "f1": 0.5030193236714976,
+  "roc_auc": 0.830159206540543,
+  "pr_auc": 0.9502779286942459,
+  "fpr": 0.008141112618724558,
+  "fnr": 0.6631621512333199,
+  "confusion_matrix": {
+    "tn": 731,
+    "fp": 6,
+    "fn": 1640,
+    "tp": 833
+  },
+  "model_sha256": "3e1c4a494b2cff777cf2aac5bd336e4c500c26b8665e6b4f565f0ba910c7610f",
+  "trees": 532,
+  "features": 2155
+}

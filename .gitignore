@@ -25,6 +25,7 @@ env.local
 !/reports/comparison/tree_counts.json
 !/reports/comparison/final_lightgbm/
 !/reports/comparison/final_lightgbm_600/
+!/reports/comparison/without_header_l1_l2_es/
 outputs/
 tmp
 

@@ -139,7 +139,7 @@ class PeCheckerApp:
             messagebox.showwarning("Нет файла", "Сначала выберите файл.")
             return
         self.check_button.configure(state=DISABLED)
-        self.write_output("Проверка LightGBM на 600 деревьях без заголовка PE…\n")
+        self.write_output("Проверка LightGBM без заголовка PE (L1 + L2, ранняя остановка)…\n")
         thread = threading.Thread(target=self._worker, args=(self.selected_path,), daemon=True)
         thread.start()
         self.root.after(100, self.poll_result)

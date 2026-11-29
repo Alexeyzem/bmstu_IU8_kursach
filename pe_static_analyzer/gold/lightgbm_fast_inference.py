@@ -21,7 +21,7 @@ from typing import Any
 import numpy as np
 
 from pe_static_analyzer.prediction.model import LightGbmDetector
-from pe_static_analyzer.settings import DEFAULT_MODEL
+from pe_static_analyzer.settings import DEFAULT_MODEL, FINAL_MODEL_NAME
 from pe_static_analyzer.features.ember import FEATURE_DIM
 from pe_static_analyzer.gold.extraction import gold_vector
 from pe_static_analyzer.gold.io import append_csv, completed_success_ids, ensure_csv, load_metadata, load_prediction_rows
@@ -32,9 +32,9 @@ from pe_static_analyzer.gold.results import ERROR_FIELDS, PREDICTION_FIELDS, err
 class ParallelGoldLightGbmSettings:
     metadata: Path = Path('outputs/gold/gold_final_metadata.csv')
     model: Path = DEFAULT_MODEL
-    predictions_output: Path = Path('outputs/metrics/predictions_gold_without_header_600.csv')
-    metrics_output: Path = Path('outputs/metrics/gold_metrics_without_header_600.json')
-    errors_output: Path = Path('outputs/metrics/gold_inference_errors_without_header_600.csv')
+    predictions_output: Path = Path(f'outputs/metrics/predictions_gold_{FINAL_MODEL_NAME}.csv')
+    metrics_output: Path = Path(f'outputs/metrics/gold_metrics_{FINAL_MODEL_NAME}.json')
+    errors_output: Path = Path(f'outputs/metrics/gold_inference_errors_{FINAL_MODEL_NAME}.csv')
     limit: int | None = None
     dry_run: bool = False
     resume: bool = False

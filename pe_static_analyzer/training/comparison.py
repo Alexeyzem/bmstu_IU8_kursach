@@ -1,52 +1,30 @@
 """Train boosters on the experiment manifests and evaluate them on fixed splits."""
-import json
 from pathlib import Path
 from time import monotonic
 
 import lmdb
 
-from pe_static_analyzer.features.schema import build_feature_schema
 from pe_static_analyzer.gold.panel import ExternalPanel
 from pe_static_analyzer.settings import ACTIVE_EXPERIMENT
 from pe_static_analyzer.sorel.data import load_selected_indices, load_split
 from pe_static_analyzer.training.boosting import (
     COMPARISON_TREES,
-    FINAL_MODEL_NAME,
     FULL_FEATURE_MODEL_NAME,
     BoostingModel,
 )
+from pe_static_analyzer.training.final_detector import train_final_detector
 
 
-def train_and_evaluate(model, stem, train, test, validation, indices, report, panel, *, save_indices=False):
+def train_and_evaluate(model, stem, train, test, validation, indices, report, panel):
     features, rows = train
     start = monotonic()
     model.train(features, rows.label)
     elapsed = monotonic() - start
     model.save(stem)
-    if save_indices:
-        stem.with_suffix(".indices.json").write_text(json.dumps(indices))
     metrics = model.validate_on_sorel(test, validation, indices, report, len(rows), elapsed)
     if panel is not None:
         model.validate_on_external(panel, indices, report / "gold")
     print(stem.name, metrics, flush=True)
-
-
-def train_without_header(work, report, train, test, validation, indices, panel):
-    schema = build_feature_schema()
-    columns = [j for j, index in enumerate(indices) if schema[index].group != "header"]
-    selected = [indices[j] for j in columns]
-
-    def select_columns(split):
-        features, rows = split
-        return features[:, columns], rows
-
-    if panel is not None:
-        panel = ExternalPanel(panel.features[:, columns], panel.rows, panel.requested)
-    stem = work / FINAL_MODEL_NAME
-    train_and_evaluate(
-        BoostingModel.lightgbm(), stem, select_columns(train), select_columns(test),
-        select_columns(validation), selected, report / stem.name, panel, save_indices=True,
-    )
 
 
 def compare_boosters(work, report):
@@ -68,9 +46,8 @@ def compare_boosters(work, report):
 
             for name, model in models.items():
                 train_and_evaluate(model, work / name, train, test, validation, indices, report / name, panel)
-            if split == "stratified":
-                train_without_header(work, report, train, test, validation, indices, panel)
             del train
+    train_final_detector(work, report)
 
 
 if __name__ == "__main__":

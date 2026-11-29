@@ -1,0 +1,10 @@
+{
+  "reg_alpha": 1.0,
+  "reg_lambda": 1.0,
+  "max_trees": 600,
+  "stopping_metric": "average_precision",
+  "patience": 50,
+  "stopping_rows": 9842,
+  "rounds_run": 582,
+  "trees": 532
+}

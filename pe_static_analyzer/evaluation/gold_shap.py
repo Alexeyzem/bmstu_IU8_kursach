@@ -8,21 +8,24 @@ import pandas as pd
 from pe_static_analyzer.evaluation.shap_values import tree_contributions
 from pe_static_analyzer.features.schema import build_feature_schema
 from pe_static_analyzer.gold.panel import ExternalPanel
-from pe_static_analyzer.settings import ACTIVE_EXPERIMENT
+from pe_static_analyzer.settings import ACTIVE_EXPERIMENT, BASELINE, DEFAULT_MODEL, FINAL_MODEL_NAME
 from pe_static_analyzer.sorel.data import load_selected_indices
-from pe_static_analyzer.training.boosting import FINAL_MODEL_NAME, BoostingModel
+from pe_static_analyzer.training.boosting import BoostingModel
 
 
 def compare_gold_errors(model_name=FINAL_MODEL_NAME):
     work = ACTIVE_EXPERIMENT.work
     out = ACTIVE_EXPERIMENT.report / model_name / "gold"
-    if model_name == FINAL_MODEL_NAME:
-        indices = json.loads((work / f"{model_name}.indices.json").read_text())
+    path = work / f"{model_name}.txt"
+    if ACTIVE_EXPERIMENT == BASELINE and model_name == FINAL_MODEL_NAME:
+        path = DEFAULT_MODEL
+    if path.with_suffix(".indices.json").is_file():
+        indices = json.loads(path.with_suffix(".indices.json").read_text())
     else:
         indices = load_selected_indices(Path("outputs/features/selected_features.json"))
     panel = ExternalPanel.load(work / "gold_panel", indices)
     features = panel.features[panel.rows.label == 1]
-    model = BoostingModel.load(work / f"{model_name}.txt").estimator
+    model = BoostingModel.load(path).estimator
     contributions, margins = tree_contributions(model, features)
     detected = margins >= 0.0
     if detected.all() or not detected.any():

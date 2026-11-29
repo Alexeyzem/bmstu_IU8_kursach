@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from catboost import CatBoostClassifier
-from lightgbm import Booster, LGBMClassifier
+from lightgbm import Booster, LGBMClassifier, early_stopping
 
 from pe_static_analyzer.core.metrics import binary_classification_metrics
 from pe_static_analyzer.evaluation.calibration import calibration_metrics
@@ -11,7 +11,9 @@ from pe_static_analyzer.evaluation.shap_values import explain
 
 LIGHTGBM_TREES = 600
 FULL_FEATURE_MODEL_NAME = f"final_lightgbm_{LIGHTGBM_TREES}"
-FINAL_MODEL_NAME = f"without_header_{LIGHTGBM_TREES}"
+FINAL_L1 = 1.0
+FINAL_L2 = 1.0
+STOPPING_PATIENCE = 50
 COMPARISON_TREES = 100
 LEARNING_RATE = 0.08
 MODEL_SEED = 42
@@ -23,11 +25,12 @@ class BoostingModel:
         self.estimator = estimator
 
     @classmethod
-    def lightgbm(cls, num_leaves=63, min_child_samples=100, learning_rate=LEARNING_RATE, trees=LIGHTGBM_TREES):
+    def lightgbm(cls, num_leaves=63, min_child_samples=100, learning_rate=LEARNING_RATE, trees=LIGHTGBM_TREES,
+                 *, reg_alpha=0.0, reg_lambda=0.0):
         return cls(LGBMClassifier(
             n_estimators=trees, learning_rate=learning_rate, num_leaves=num_leaves,
             min_child_samples=min_child_samples, random_state=MODEL_SEED,
-            n_jobs=THREADS, verbosity=-1,
+            n_jobs=THREADS, verbosity=-1, reg_alpha=reg_alpha, reg_lambda=reg_lambda,
         ))
 
     @classmethod
@@ -38,11 +41,22 @@ class BoostingModel:
             verbose=False, allow_writing_files=False,
         ))
 
-    def train(self, features, labels):
+    def train(self, features, labels, *, stopping_set=None, patience=None):
         if isinstance(self.estimator, Booster):
             raise ValueError("Initialize a new LightGBM model with BoostingModel.lightgbm() to train.")
         weights = len(labels) / (2 * labels.map(labels.value_counts()))
-        self.estimator.fit(features, labels, sample_weight=weights.to_numpy())
+        options = {}
+        if stopping_set is not None or patience is not None:
+            if not isinstance(self.estimator, LGBMClassifier) or stopping_set is None or patience is None or patience < 1:
+                raise ValueError("LightGBM early stopping requires a validation set and positive patience.")
+            valid_features, valid_labels = stopping_set
+            options = {
+                "eval_X": valid_features,
+                "eval_y": valid_labels,
+                "eval_metric": "average_precision",
+                "callbacks": [early_stopping(patience, first_metric_only=True, verbose=False)],
+            }
+        self.estimator.fit(features, labels, sample_weight=weights.to_numpy(), **options)
 
     def scores(self, features):
         if isinstance(self.estimator, Booster):
